@@ -1,4 +1,4 @@
-name: mlops-pipeline
+name: ml-microservices
 runtime: python
 description: MLOps Pipeline Infrastructure with AWS
 template:

@@ -1,0 +1,32 @@
+services:
+  ml-inference:
+    build: ./services/ml-inference
+    ports: ["127.0.0.1:8001:8001"]
+    networks: [mlops-network]
+  data-ingestion:
+    build: ./services/data-ingestion
+    ports: ["127.0.0.1:8002:8002"]
+    networks: [mlops-network]
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    ports: ["127.0.0.1:9090:9090"]
+    volumes:
+      - ./monitoring/prometheus:/etc/prometheus:ro
+      - prometheus-data:/prometheus
+    networks: [mlops-network]
+  grafana:
+    image: grafana/grafana:11.2.0
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set a Grafana password}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    networks: [mlops-network]
+networks:
+  mlops-network:
+volumes:
+  prometheus-data:
+  grafana-data:

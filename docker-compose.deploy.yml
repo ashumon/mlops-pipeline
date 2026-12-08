@@ -1,0 +1,48 @@
+services:
+  ml-inference:
+    image: ${ML_INFERENCE_REPO:?}:${IMAGE_TAG:?}
+    ports: ["8001:8001"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks: [mlops-network]
+  data-ingestion:
+    image: ${DATA_INGESTION_REPO:?}:${IMAGE_TAG:?}
+    ports: ["8002:8002"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8002/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks: [mlops-network]
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    ports: ["9090:9090"]
+    restart: unless-stopped
+    volumes:
+      - ./monitoring/prometheus:/etc/prometheus:ro
+      - prometheus-data:/prometheus
+    networks: [mlops-network]
+  grafana:
+    image: grafana/grafana:11.2.0
+    ports: ["3000:3000"]
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set a Grafana password}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    networks: [mlops-network]
+networks:
+  mlops-network:
+volumes:
+  prometheus-data:
+  grafana-data:
